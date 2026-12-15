@@ -1,5 +1,9 @@
 <?php
 
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
+
 require __DIR__ . '/../vendor/autoload.php';
 
 Flight::register('db', 'PDO', [
@@ -32,6 +36,36 @@ function page($vue, $donnees = [])
 
 Flight::route('/', function () {
     page('home', ['titre' => 'Accueil']);
+});
+
+Flight::route('/categorie/@id', function ($id) {
+
+    require_once __DIR__ . '/../app/models/produit.php';
+
+    $produits = produits_par_categorie($id);
+
+    page('produits', [
+        'titre' => 'Nos produits',
+        'produits' => $produits
+    ]);
+
+});
+
+Flight::route('/produit/@id:[0-9]+', function ($id) {
+
+    require_once __DIR__ . '/../app/models/produit.php';
+
+    $produit = fiche_produit($id);
+
+    if (!$produit) {
+        Flight::notFound();
+        return;
+    }
+
+    page('fiche', [
+        'titre' => $produit['nom'],
+        'produit' => $produit
+    ]);
 });
 
 Flight::start();
